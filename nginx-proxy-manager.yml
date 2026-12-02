@@ -1,10 +1,20 @@
 services:
   npm:
     image: jc21/nginx-proxy-manager:2.17.0
+    # Host mode, so the ingress mesh does not claim 80 and 443 on every node. Traefik (julian-heidt/local-dns) listens on 80 and 443 of docker-worker-00 for the internal names.
     ports:
-      - "80:80"
-      - "81:81"        # Admin UI
-      - "443:443"
+      - target: 80
+        published: 80
+        protocol: tcp
+        mode: host
+      - target: 81   # Admin UI
+        published: 81
+        protocol: tcp
+        mode: host
+      - target: 443
+        published: 443
+        protocol: tcp
+        mode: host
     volumes:
       - /mnt/docker/nginxproxymanager/data:/data
       - /mnt/docker/nginxproxymanager/letsencrypt:/etc/letsencrypt
@@ -22,8 +32,8 @@ services:
       replicas: 1
       placement:
         constraints:
-          # The bind mounts above exist only on this node. Without the constraint a fresh deploy can land on a node without them and loop on "bind source path does not exist".
-          - node.hostname == docker-manager-01
+          # Host-mode ports bind on this node only. The UniFi port forward for 80 and 443 points at 192.168.7.232, which is docker-manager-00, so NPM must run here.
+          - node.hostname == docker-manager-00
       restart_policy:
         condition: any
         delay: 10s
