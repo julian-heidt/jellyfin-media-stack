@@ -225,7 +225,7 @@ NPM 2.13 and later show a setup wizard on first start, where you create the admi
 
 Portainer can deploy this file from Git instead and redeploy it when `main` changes. See [Deployment](#deployment).
 
-The stack file pins NPM to `docker-manager-01`, the node that holds `/mnt/docker/nginxproxymanager/`. Change the `node.hostname` constraint if that node has another name.
+The stack file pins NPM to `docker-manager-00`. Ports 80, 81 (admin UI) and 443 are published in host mode, so they bind only on the node that runs the task, and the router forward for 80 and 443 points at `docker-manager-00`. The data under `/mnt/docker/nginxproxymanager/` is on the NFS share that this node mounts. Change the `node.hostname` constraint if that node has another name.
 
 ### Step 5: Deploy Media Compose
 
