@@ -1,6 +1,6 @@
 services:
   npm:
-    image: jc21/nginx-proxy-manager:2.17.0
+    image: jc21/nginx-proxy-manager:2.17.1
     # Host mode, so the ingress mesh does not claim 80 and 443 on every node. Traefik (julian-heidt/local-dns) listens on 80 and 443 of docker-worker-00 for the internal names.
     ports:
       - target: 80
