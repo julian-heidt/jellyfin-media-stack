@@ -13,13 +13,13 @@ This doc describes live config that is not in the repo. The cron job lives in th
 | Job name | `jf25-daily-check` |
 | Job id | `35621c4caa22` |
 | Host and profile | rack-pc, Hermes `default` profile, agent job |
-| Cron expression | `0 7 14-24 12 *`, timezone America/New_York |
+| Cron expression | `0 7 * * *`, timezone America/New_York |
 | Runs | 07:00 each day from 2026-12-14 to 2026-12-24, 11 runs |
 | Repeat | 11 |
 | Delivery | `local` (nothing is sent to chat) |
 | Results file | `C:/Users/julia/hermes-sessions/jf25/daily-checks.md`, one appended line per run |
 
-The cron expression restricts the days to Dec 14 to 24. A plain `0 7 * * *` with repeat 11 would have run first at 07:00 on Dec 13 and ended on Dec 23, so the Dec 24 closing run would never happen.
+The expression fires every day at 07:00, and repeat 11 stops the job after the 11th run. The first run is 07:00 on Dec 14, so the 11th and last run is the Dec 24 closing run.
 
 The run uses the Grafana MCP tools `query_prometheus` (datasource uid `prometheus`) and `query_loki_logs` (datasource uid `loki`). Every query is an instant query over the trailing 24 hours. The run has no access to Jellyfin or the NAS. An empty Loki result means 0.
 
@@ -141,7 +141,7 @@ hermes cron resume 35621c4caa22
 Change the schedule, repeat count or prompt. The prompt is stored in the job at creation, so a changed prompt needs an edit:
 
 ```sh
-hermes cron edit 35621c4caa22 --schedule "0 7 14-24 12 *" --repeat 11
+hermes cron edit 35621c4caa22 --schedule "0 7 * * *" --repeat 11
 hermes cron edit 35621c4caa22 --prompt "<new prompt>"
 ```
 
@@ -157,4 +157,4 @@ Remove it:
 hermes cron remove 35621c4caa22
 ```
 
-A cron run cannot remove its own job here, which is why the job uses `--repeat 11` and a bounded date range.
+A cron run cannot remove its own job here, which is why the job uses `--repeat 11`. Changing the repeat count or restarting the job after Dec 14 moves the final run off Dec 24.
